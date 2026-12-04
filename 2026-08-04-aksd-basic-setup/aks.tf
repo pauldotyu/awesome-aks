@@ -1,5 +1,5 @@
 resource "azapi_resource" "aks" {
-  type      = "Microsoft.ContainerService/managedClusters@2026-03-02-preview"
+  type      = "Microsoft.ContainerService/managedClusters@2026-09-02-preview"
   parent_id = azurerm_resource_group.example.id
   location  = azurerm_resource_group.example.location
   tags      = var.tags
@@ -13,13 +13,11 @@ resource "azapi_resource" "aks" {
       type = "SystemAssigned"
     },
     properties = {
-      agentPoolProfiles = [
-        {
-          name  = "systempool"
-          mode  = "System"
-          count = 3
-        }
-      ]
+      aadProfile = {
+        enableAzureRBAC = true
+        managed         = true
+        tenantId        = data.azurerm_client_config.current.tenant_id
+      }
       addonProfiles = {
         omsagent = {
           enabled = true
@@ -53,6 +51,8 @@ resource "azapi_resource" "aks" {
           }
         }
       }
+      disableLocalAccounts = true
+      enableRBAC           = true
       hostedSystemProfile = {
         enabled = true
       }
